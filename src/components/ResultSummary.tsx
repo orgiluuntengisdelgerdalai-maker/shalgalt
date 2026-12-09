@@ -111,7 +111,7 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
         {report.sectionSummaries.map((sec) => {
           const pct = sec.maxPoints > 0 ? Math.round((sec.earnedPoints / sec.maxPoints) * 100) : 0;
           return (

@@ -1,13 +1,6 @@
-export type SectionId = 'I' | 'II' | 'III' | 'IV' | 'V';
+export type SectionId = 'I' | 'II' | 'III';
 
-export type QuestionType =
-  | 'mcq'
-  | 'true_false'
-  | 'matching'
-  | 'short_text'
-  | 'short_list_2'
-  | 'short_years'
-  | 'khanates_4';
+export type QuestionType = 'mcq' | 'true_false' | 'matching';
 
 export interface McqOption {
   key: 'A' | 'B' | 'C' | 'D';
@@ -73,22 +66,6 @@ export const EXAM_SECTIONS: SectionInfo[] = [
     subtitle: 'Зүүн талын хааныг баруун талын мэдээлэлтэй тааруулж, тохирох үсгийг сонгоно уу. Нийт 5 оноо.',
     totalPoints: 5,
     questionIds: [16, 17, 18, 19, 20],
-  },
-  {
-    id: 'IV',
-    roman: 'IV',
-    title: 'Богино хариулт',
-    subtitle: 'Асуулт бүрд товч бөгөөд тодорхой хариулт бичнэ үү. Асуулт бүр 2 оноо, нийт 6 оноо.',
-    totalPoints: 6,
-    questionIds: [21, 22, 23],
-  },
-  {
-    id: 'V',
-    roman: 'V',
-    title: 'Дэлгэрэнгүй хариулт',
-    subtitle: 'Мөнх хааны дараах дөрвөн их улсыг нэрлэж бичнэ үү. Нийт 4 оноо.',
-    totalPoints: 4,
-    questionIds: [24],
   },
 ];
 
@@ -362,50 +339,6 @@ export const EXAM_QUESTIONS: ExamQuestion[] = [
     answerKeyText: 'A — Их Юань улсыг байгуулсан',
     explanation: 'Хубилай хаан 1271 онд Их Юань улсыг байгуулсан.',
     matchingChoices: MATCHING_DESCRIPTIONS,
-  },
-
-  // Section IV: Short Answer (21-23)
-  {
-    id: 21,
-    section: 'IV',
-    type: 'short_text',
-    prompt: 'Өртөөний алба ямар хэрэгтэй байсан бэ?',
-    maxPoints: 2,
-    correctAnswer: 'Өртөө нь мэдээлэл, цэрэг, худалдааны хөдөлгөөнийг холбож, зорчих болон мэдээ хүргэх ажлыг түргэсгэдэг байв.',
-    answerKeyText: 'Өртөө нь мэдээлэл, цэрэг, худалдааны хөдөлгөөнийг холбож, зорчих болон мэдээ хүргэх ажлыг түргэсгэдэг байв.',
-    explanation: 'Эзэнт гүрний уудам нутагт хааны зарлиг, элч төлөөлөгчийн мэдээ, худалдаа ба цэргийн холбоог хурдан шуурхай дамжуулах гол сүлжээ байсан.',
-  },
-  {
-    id: 22,
-    section: 'IV',
-    type: 'short_list_2',
-    prompt: 'Мөнх хааны хийсэн хоёр ажлыг бичнэ үү.',
-    maxPoints: 2,
-    correctAnswer: 'Хүн амын тооллого явуулсан; алба татвар, худалдааг журамласан; төрийн захиргааг шинэчлэн зохион байгуулсан.',
-    answerKeyText: 'Жишээ нь: 1) Хүн амын тооллого явуулсан; 2) Алба татвар, худалдааг журамласан (эсвэл төрийн захиргааг шинэчлэн зохион байгуулсан).',
-    explanation: 'Мөнх хаан хүн амын тооллого хийж, алба татвар ба худалдааг журамлан, төрийн захиргааг эмх цэгцэд оруулсан.',
-  },
-  {
-    id: 23,
-    section: 'IV',
-    type: 'short_years',
-    prompt: 'Японыг довтолсон онуудыг бичнэ үү.',
-    maxPoints: 2,
-    correctAnswer: '1274, 1281 он',
-    answerKeyText: '1274, 1281 он.',
-    explanation: 'Монгол-Юанийн цэрэг Япон руу 1274 болон 1281 онд хоёр удаа довтолсон.',
-  },
-
-  // Section V: Detailed Answer (24)
-  {
-    id: 24,
-    section: 'V',
-    type: 'khanates_4',
-    prompt: 'Мөнх хааны дараа Монголын эзэнт гүрэн ямар дөрвөн улсад хуваагдсан бэ?',
-    maxPoints: 4,
-    correctAnswer: 'Их Юань улс, Цагаадайн улс, Алтан Ордны улс, Ил хаант улс',
-    answerKeyText: '1. Их Юань улс · 2. Цагаадайн улс · 3. Алтан Ордны улс · 4. Ил хаант улс',
-    explanation: 'Мөнх хааны дараа Монголын эзэнт гүрэн бие даасан дөрвөн их улс болон задарсан.',
   },
 ];
 

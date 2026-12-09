@@ -162,7 +162,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
   };
 
   const renderQuestionGrid = (buttonHeightClass: string) => (
-    <div className="grid grid-cols-6 gap-2">
+    <div className="grid grid-cols-5 gap-2">
       {EXAM_QUESTIONS.map((q) => {
         const answered = isQuestionAnswered(q.id, answers);
         const graded = submittedReport?.questionResults[q.id];
@@ -499,101 +499,6 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                 }
                               </p>
                             )}
-                          </div>
-                        )}
-
-                        {q.type === 'short_text' && (
-                          <div className="mt-4 pl-0 sm:pl-7">
-                            <textarea
-                              rows={3}
-                              disabled={Boolean(submittedReport)}
-                              value={answers.short21}
-                              onChange={(e) =>
-                                onChangeAnswers((prev) => ({
-                                  ...prev,
-                                  short21: e.target.value,
-                                }))
-                              }
-                              placeholder="Өртөөний албаны ач холбогдлыг товч бичнэ үү..."
-                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-3 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
-                            />
-                          </div>
-                        )}
-
-                        {q.type === 'short_list_2' && (
-                          <div className="mt-4 pl-0 sm:pl-7 space-y-2.5">
-                            {[0, 1].map((idx) => (
-                              <div key={idx} className="flex items-center gap-2.5">
-                                <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 w-5 shrink-0">
-                                  {idx + 1}.
-                                </span>
-                                <input
-                                  type="text"
-                                  disabled={Boolean(submittedReport)}
-                                  value={answers.short22[idx]}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    onChangeAnswers((prev) => {
-                                      const next: [string, string] = [...prev.short22] as [
-                                        string,
-                                        string
-                                      ];
-                                      next[idx] = val;
-                                      return { ...prev, short22: next };
-                                    });
-                                  }}
-                                  placeholder={`Мөнх хааны ${idx + 1}-р ажил...`}
-                                  className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {q.type === 'short_years' && (
-                          <div className="mt-4 pl-0 sm:pl-7">
-                            <input
-                              type="text"
-                              disabled={Boolean(submittedReport)}
-                              value={answers.short23}
-                              onChange={(e) =>
-                                onChangeAnswers((prev) => ({
-                                  ...prev,
-                                  short23: e.target.value,
-                                }))
-                              }
-                              placeholder="Жишээ нь: 1274, 1281 он"
-                              className="w-full sm:max-w-sm min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
-                            />
-                          </div>
-                        )}
-
-                        {q.type === 'khanates_4' && (
-                          <div className="mt-4 pl-0 sm:pl-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {[0, 1, 2, 3].map((idx) => (
-                              <div key={idx} className="flex items-center gap-2.5">
-                                <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 w-5 shrink-0">
-                                  {idx + 1}.
-                                </span>
-                                <input
-                                  type="text"
-                                  disabled={Boolean(submittedReport)}
-                                  value={answers.khanates24[idx]}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    onChangeAnswers((prev) => {
-                                      const next: [string, string, string, string] = [
-                                        ...prev.khanates24,
-                                      ] as [string, string, string, string];
-                                      next[idx] = val;
-                                      return { ...prev, khanates24: next };
-                                    });
-                                  }}
-                                  placeholder={`${idx + 1}-р улсын нэр...`}
-                                  className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
-                                />
-                              </div>
-                            ))}
                           </div>
                         )}
 
