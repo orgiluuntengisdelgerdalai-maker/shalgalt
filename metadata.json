@@ -1,0 +1,6 @@
+{
+  "name": "Их Монгол Улсын Түүх — Шалгалт",
+  "description": "Их Монгол Улс, Юань гүрэн болон Монголын эзэнт гүрний түүхийн 24 асуулттай интерактив шалгалт, дасгалын аппликейшн.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

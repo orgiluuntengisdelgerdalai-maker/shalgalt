@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Шалгалт өгсөн хэрэглэгчийн нэр, 100 онооны системд хөрвүүлсэн оноо болон хугацааны бичлэг",
+      "type": "object",
+      "properties": {
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Шалгалт өгөгчийн нэр"
+        },
+        "score": {
+          "type": "number",
+          "description": "100 оноонд шилжүүлсэн оноо (0-100)"
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Нийт онооны дээд хязгаар (100)"
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Амжилтын хувь (0-100)"
+        },
+        "letterGrade": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "F"],
+          "description": "Үсгэн үнэлгээ"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Зарцуулсан хугацаа (секунд)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Бүртгэсэн серверийн цаг"
+        }
+      },
+      "required": [
+        "playerName",
+        "score",
+        "maxScore",
+        "percentage",
+        "letterGrade",
+        "durationSeconds",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard_entries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Бүх оролцогчдод харагдах хамтын онооны самбар"
+    }
+  }
+}

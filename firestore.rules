@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'playerName',
+          'score',
+          'maxScore',
+          'percentage',
+          'letterGrade',
+          'durationSeconds',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'playerName',
+          'score',
+          'maxScore',
+          'percentage',
+          'letterGrade',
+          'durationSeconds',
+          'createdAt'
+        ])
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 60
+        && data.maxScore is number
+        && data.maxScore in [30, 100]
+        && data.score is number
+        && data.score >= 0
+        && data.score <= data.maxScore
+        && data.percentage is number
+        && data.percentage >= 0
+        && data.percentage <= 100
+        && data.letterGrade is string
+        && data.letterGrade in ['A', 'B', 'C', 'D', 'F']
+        && data.durationSeconds is number
+        && data.durationSeconds >= 0
+        && data.durationSeconds <= 86400
+        && data.createdAt == request.time;
+    }
+
+    match /leaderboard_entries/{entryId} {
+      allow get, list: if true;
+      allow create: if isValidId(entryId) && isValidLeaderboardEntry(incoming());
+      allow update, delete: if false;
+    }
+  }
+}
