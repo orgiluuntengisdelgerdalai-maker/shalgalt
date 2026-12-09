@@ -21,14 +21,14 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   return (
     <section
       aria-label="Онооны самбар"
-      className={compact ? 'space-y-4' : 'max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6'}
+      className={compact ? 'space-y-4' : 'max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6'}
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-2 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Бүх оролцогчдын нэгдсэн дүн · 100 онооны систем
           </p>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">
+          <h2 className="font-editorial text-xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">
             Онооны самбар
           </h2>
         </div>
@@ -48,12 +48,12 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       )}
 
       {loading ? (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-10 flex items-center justify-center gap-2.5 text-sm text-slate-600 dark:text-slate-300">
+        <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-8 sm:p-10 flex items-center justify-center gap-2.5 text-sm text-slate-600 dark:text-slate-300">
           <Loader2 className="w-4 h-4 animate-spin text-[#1E40AF] dark:text-blue-400" aria-hidden="true" />
           <span>Онооны самбар уншиж байна...</span>
         </div>
       ) : entries.length === 0 ? (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-10 text-center space-y-2">
+        <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-8 sm:p-10 text-center space-y-2">
           <Trophy className="w-7 h-7 text-slate-400 dark:text-slate-500 mx-auto" aria-hidden="true" />
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Одоогоор оноо бүртгэгдээгүй байна
@@ -63,8 +63,61 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+          {/* Mobile List Rows (Zero horizontal scroll) */}
+          <div className="sm:hidden divide-y divide-slate-200 dark:divide-slate-800">
+            {entries.map((entry, idx) => {
+              const rank = idx + 1;
+              const isHighlighted = highlightEntryId && entry.id === highlightEntryId;
+              return (
+                <div
+                  key={entry.id}
+                  className={`px-4 py-3.5 flex items-center justify-between gap-3 min-h-[60px] ${
+                    isHighlighted ? 'bg-[#EFF6FF] dark:bg-blue-950/45' : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`font-mono text-sm tabular-nums w-8 shrink-0 font-bold ${
+                        rank === 1
+                          ? 'text-[#B45309] dark:text-amber-400'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      #{rank}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {entry.playerName}
+                        {isHighlighted && (
+                          <span className="ml-1.5 text-xs font-medium text-[#1E40AF] dark:text-blue-400">
+                            (Та)
+                          </span>
+                        )}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
+                        <span>Үнэлгээ: {entry.letterGrade}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" aria-hidden="true" />
+                          {formatDuration(entry.durationSeconds)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-base font-bold font-mono tabular-nums text-[#1E40AF] dark:text-blue-400">
+                      {entry.score}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">оноо</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-xs font-semibold text-slate-600 dark:text-slate-300">

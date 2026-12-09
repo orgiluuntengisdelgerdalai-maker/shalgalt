@@ -7,6 +7,8 @@ import {
   RotateCcw,
   User,
   Loader2,
+  ListChecks,
+  X,
 } from 'lucide-react';
 import {
   EXAM_QUESTIONS,
@@ -40,6 +42,9 @@ interface ExamWorkspaceProps {
   onSubmitExam: () => void;
   onResetExam: () => void;
   elapsedSeconds: number;
+  questionSheetOpen: boolean;
+  onCloseQuestionSheet: () => void;
+  onOpenQuestionSheet: () => void;
 }
 
 export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
@@ -56,6 +61,9 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
   onSubmitExam,
   onResetExam,
   elapsedSeconds,
+  questionSheetOpen,
+  onCloseQuestionSheet,
+  onOpenQuestionSheet,
 }) => {
   const [onlyIncorrect, setOnlyIncorrect] = useState(false);
 
@@ -64,10 +72,13 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
   const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
 
   const scrollToQuestion = (qId: number) => {
-    const el = document.getElementById(`question-${qId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    onCloseQuestionSheet();
+    window.setTimeout(() => {
+      const el = document.getElementById(`question-${qId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
   };
 
   const setMcqAnswer = (qId: number, optionKey: string) => {
@@ -132,7 +143,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
         : 'border-[#FECACA] dark:border-rose-800/70 bg-[#FEF2F2]/70 dark:bg-rose-950/35';
 
     return (
-      <div className={`mt-4 p-4 rounded-lg border ${borderClass} space-y-2`}>
+      <div className={`mt-4 p-4 rounded-xl border ${borderClass} space-y-2`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           {renderStatusBadge(result)}
         </div>
@@ -150,10 +161,117 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
     );
   };
 
+  const renderQuestionGrid = (buttonHeightClass: string) => (
+    <div className="grid grid-cols-6 gap-2">
+      {EXAM_QUESTIONS.map((q) => {
+        const answered = isQuestionAnswered(q.id, answers);
+        const graded = submittedReport?.questionResults[q.id];
+
+        let cellClass =
+          'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800';
+        if (graded) {
+          if (graded.status === 'correct') {
+            cellClass =
+              'border-[#059669] dark:border-emerald-600 bg-[#ECFDF5] dark:bg-emerald-950/60 text-[#065F46] dark:text-emerald-300 font-semibold';
+          } else if (graded.status === 'partial') {
+            cellClass =
+              'border-[#D97706] dark:border-amber-600 bg-[#FFFBEB] dark:bg-amber-950/60 text-[#92400E] dark:text-amber-300 font-semibold';
+          } else {
+            cellClass =
+              'border-[#DC2626] dark:border-rose-600 bg-[#FEF2F2] dark:bg-rose-950/60 text-[#991B1B] dark:text-rose-300 font-semibold';
+          }
+        } else if (answered) {
+          cellClass =
+            'border-[#1E40AF] dark:border-blue-500 bg-[#EFF6FF] dark:bg-blue-950/60 text-[#1E40AF] dark:text-blue-300 font-semibold';
+        }
+
+        return (
+          <button
+            key={q.id}
+            type="button"
+            onClick={() => scrollToQuestion(q.id)}
+            className={`${buttonHeightClass} rounded-lg border font-mono text-xs tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${cellClass}`}
+          >
+            {q.id}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const renderPrimaryAction = () =>
+    !submittedReport ? (
+      <button
+        type="button"
+        disabled={isSubmitting}
+        onClick={() => {
+          onCloseQuestionSheet();
+          onSubmitExam();
+        }}
+        className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#1E40AF] dark:bg-blue-600 hover:bg-[#1E3A8A] dark:hover:bg-blue-500 active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111827]"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            <span>Оноо хадгалж байна...</span>
+          </>
+        ) : (
+          <span>Шалгалт дуусгах · 100 оноо</span>
+        )}
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={() => {
+          onCloseQuestionSheet();
+          setOnlyIncorrect(false);
+          onResetExam();
+        }}
+        className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-sm font-semibold transition-colors cursor-pointer"
+      >
+        <RotateCcw className="w-4 h-4" aria-hidden="true" />
+        Шинэ шалгалт өгөх
+      </button>
+    );
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8">
+      {/* Mobile Compact Progress Strip (visible on < lg) */}
+      <div className="lg:hidden bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0 flex items-center gap-2">
+            <User className="w-4 h-4 text-[#1E40AF] dark:text-blue-400 shrink-0" aria-hidden="true" />
+            <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+              {playerName}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg">
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              {formatDuration(elapsedSeconds)}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenQuestionSheet}
+              className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
+            >
+              <ListChecks className="w-3.5 h-3.5 text-[#1E40AF] dark:text-blue-400" aria-hidden="true" />
+              <span className="font-mono tabular-nums">
+                {answeredCount}/{totalQuestions}
+              </span>
+            </button>
+          </div>
+        </div>
+        <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#1E40AF] dark:bg-blue-500 transition-all duration-200"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      </div>
+
       {submittedReport && (
-        <div className="space-y-8">
+        <div className="space-y-6 sm:space-y-8">
           <ResultSummary
             playerName={playerName}
             report={submittedReport}
@@ -178,7 +296,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 space-y-10">
+        <div className="lg:col-span-8 space-y-8 sm:space-y-10">
           {EXAM_SECTIONS.map((section) => {
             const sectionQuestions = EXAM_QUESTIONS.filter((q) => {
               if (q.section !== section.id) return false;
@@ -195,7 +313,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
 
             return (
               <section key={section.id} id={`section-${section.id}`} className="space-y-4">
-                <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-2">
                   <div>
                     <h2 className="font-editorial text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
                       {section.roman}. {section.title}
@@ -208,7 +326,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                 </div>
 
                 {isMatchingSection && (
-                  <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2.5">
+                  <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Баруун талын мэдээлэл (A–E)
                     </p>
@@ -220,7 +338,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                         return (
                           <div
                             key={item.key}
-                            className={`flex items-start gap-2.5 p-2.5 rounded-lg border ${
+                            className={`flex items-start gap-2.5 p-3 rounded-xl border ${
                               usedCount > 0
                                 ? 'bg-slate-50 dark:bg-slate-900/70 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                                 : 'bg-white dark:bg-slate-900/30 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
@@ -244,10 +362,10 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                       <article
                         key={q.id}
                         id={`question-${q.id}`}
-                        className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 transition-colors"
+                        className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 transition-colors"
                       >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex items-baseline gap-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-baseline gap-2.5 sm:gap-3">
                             <span className="font-mono text-sm font-semibold tabular-nums text-slate-400 dark:text-slate-500 shrink-0">
                               {String(q.id).padStart(2, '0')}.
                             </span>
@@ -256,7 +374,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                             </h3>
                           </div>
                           <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
-                            {q.maxPoints} хэсэг оноо
+                            {q.maxPoints} он
                           </span>
                         </div>
 
@@ -287,12 +405,12 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                   type="button"
                                   disabled={Boolean(submittedReport)}
                                   onClick={() => setMcqAnswer(q.id, opt.key)}
-                                  className={`flex items-center gap-3 px-4 py-3 rounded-lg border text-left text-sm transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${cardStyle}`}
+                                  className={`min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-sm active:scale-[0.99] transition-all cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${cardStyle}`}
                                 >
-                                  <span className="font-mono text-xs font-bold w-6 h-6 rounded flex items-center justify-center border border-current/25 shrink-0">
+                                  <span className="font-mono text-xs font-bold w-7 h-7 rounded-md flex items-center justify-center border border-current/25 shrink-0">
                                     {opt.key}
                                   </span>
-                                  <span className="flex-1">{opt.label}</span>
+                                  <span className="flex-1 leading-snug">{opt.label}</span>
                                 </button>
                               );
                             })}
@@ -300,7 +418,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                         )}
 
                         {q.type === 'true_false' && (
-                          <div className="mt-4 flex flex-wrap gap-3 pl-0 sm:pl-7">
+                          <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-3 pl-0 sm:pl-7">
                             {(['Үнэн', 'Худал'] as const).map((choice) => {
                               const isSelected = answers.trueFalse[q.id] === choice;
                               const isCorrectChoice = result && q.correctAnswer === choice;
@@ -326,7 +444,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                   type="button"
                                   disabled={Boolean(submittedReport)}
                                   onClick={() => setTrueFalseAnswer(q.id, choice)}
-                                  className={`min-w-[120px] px-5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${btnStyle}`}
+                                  className={`min-h-[48px] sm:min-w-[132px] px-5 py-3 rounded-xl border text-sm active:scale-[0.99] transition-all cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${btnStyle}`}
                                 >
                                   {choice}
                                 </button>
@@ -337,7 +455,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
 
                         {q.type === 'matching' && (
                           <div className="mt-4 pl-0 sm:pl-7 space-y-3">
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2.5">
                               {(['A', 'B', 'C', 'D', 'E'] as const).map((letter) => {
                                 const isSelected = answers.matching[q.id] === letter;
                                 const isCorrectLetter = result && q.correctAnswer === letter;
@@ -363,25 +481,24 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                     type="button"
                                     disabled={Boolean(submittedReport)}
                                     onClick={() => setMatchingAnswer(q.id, letter)}
-                                    className={`w-10 h-10 rounded-lg border font-mono text-sm font-bold transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${btnStyle}`}
+                                    className={`w-11 h-11 rounded-xl border font-mono text-sm font-bold active:scale-[0.97] transition-all cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${btnStyle}`}
                                     aria-label={`${q.prompt} — ${letter}`}
                                   >
                                     {letter}
                                   </button>
                                 );
                               })}
-
-                              {answers.matching[q.id] && (
-                                <span className="text-sm text-slate-700 dark:text-slate-300 ml-2">
-                                  →{' '}
-                                  {
-                                    MATCHING_DESCRIPTIONS.find(
-                                      (d) => d.key === answers.matching[q.id]
-                                    )?.text
-                                  }
-                                </span>
-                              )}
                             </div>
+                            {answers.matching[q.id] && (
+                              <p className="text-sm text-slate-700 dark:text-slate-300">
+                                →{' '}
+                                {
+                                  MATCHING_DESCRIPTIONS.find(
+                                    (d) => d.key === answers.matching[q.id]
+                                  )?.text
+                                }
+                              </p>
+                            )}
                           </div>
                         )}
 
@@ -398,7 +515,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                 }))
                               }
                               placeholder="Өртөөний албаны ач холбогдлыг товч бичнэ үү..."
-                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
+                              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-3 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
                             />
                           </div>
                         )}
@@ -426,7 +543,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                     });
                                   }}
                                   placeholder={`Мөнх хааны ${idx + 1}-р ажил...`}
-                                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
+                                  className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
                                 />
                               </div>
                             ))}
@@ -446,7 +563,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                 }))
                               }
                               placeholder="Жишээ нь: 1274, 1281 он"
-                              className="w-full sm:max-w-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
+                              className="w-full sm:max-w-sm min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
                             />
                           </div>
                         )}
@@ -473,7 +590,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                                     });
                                   }}
                                   placeholder={`${idx + 1}-р улсын нэр...`}
-                                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
+                                  className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500 disabled:bg-slate-50 dark:disabled:bg-slate-900/40"
                                 />
                               </div>
                             ))}
@@ -488,11 +605,16 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
               </section>
             );
           })}
+
+          {/* Mobile End-of-Questions Primary CTA */}
+          <div className="lg:hidden pt-2">
+            {renderPrimaryAction()}
+          </div>
         </div>
 
-        {/* Sticky Sidebar */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-5">
+        {/* Desktop Sticky Sidebar */}
+        <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-5">
             <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs text-slate-500 dark:text-slate-400">Оролцогч</p>
@@ -524,77 +646,58 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Асуултууд</p>
-              <div className="grid grid-cols-6 gap-1.5">
-                {EXAM_QUESTIONS.map((q) => {
-                  const answered = isQuestionAnswered(q.id, answers);
-                  const graded = submittedReport?.questionResults[q.id];
-
-                  let cellClass =
-                    'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800';
-                  if (graded) {
-                    if (graded.status === 'correct') {
-                      cellClass =
-                        'border-[#059669] dark:border-emerald-600 bg-[#ECFDF5] dark:bg-emerald-950/60 text-[#065F46] dark:text-emerald-300 font-semibold';
-                    } else if (graded.status === 'partial') {
-                      cellClass =
-                        'border-[#D97706] dark:border-amber-600 bg-[#FFFBEB] dark:bg-amber-950/60 text-[#92400E] dark:text-amber-300 font-semibold';
-                    } else {
-                      cellClass =
-                        'border-[#DC2626] dark:border-rose-600 bg-[#FEF2F2] dark:bg-rose-950/60 text-[#991B1B] dark:text-rose-300 font-semibold';
-                    }
-                  } else if (answered) {
-                    cellClass =
-                      'border-[#1E40AF] dark:border-blue-500 bg-[#EFF6FF] dark:bg-blue-950/60 text-[#1E40AF] dark:text-blue-300 font-semibold';
-                  }
-
-                  return (
-                    <button
-                      key={q.id}
-                      type="button"
-                      onClick={() => scrollToQuestion(q.id)}
-                      className={`h-9 rounded-md border font-mono text-xs tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 ${cellClass}`}
-                    >
-                      {q.id}
-                    </button>
-                  );
-                })}
-              </div>
+              {renderQuestionGrid('h-9')}
             </div>
 
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
-              {!submittedReport ? (
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={onSubmitExam}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#1E40AF] dark:bg-blue-600 hover:bg-[#1E3A8A] dark:hover:bg-blue-500 disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111827]"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                      <span>Оноо хадгалж байна...</span>
-                    </>
-                  ) : (
-                    <span>Шалгалт дуусгах · 100 оноо</span>
-                  )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOnlyIncorrect(false);
-                    onResetExam();
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-sm font-semibold transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                  Шинэ шалгалт өгөх
-                </button>
-              )}
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              {renderPrimaryAction()}
             </div>
           </div>
         </aside>
       </div>
+
+      {/* Mobile Bottom Sheet for Question Map & Submit */}
+      {questionSheetOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Асуултын жагсаалт"
+          className="md:hidden fixed inset-0 z-50 flex flex-col justify-end"
+        >
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={onCloseQuestionSheet}
+          />
+          <div className="relative bg-white dark:bg-[#111827] border-t border-slate-200 dark:border-slate-800 rounded-t-3xl p-5 pb-7 space-y-5 max-h-[82vh] overflow-y-auto">
+            <div className="w-10 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto" />
+
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  Асуултын жагсаалт
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
+                  Хариулсан: {answeredCount} / {totalQuestions} · {formatDuration(elapsedSeconds)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onCloseQuestionSheet}
+                aria-label="Хаах"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {renderQuestionGrid('h-11')}
+
+            <div className="pt-2">
+              {renderPrimaryAction()}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -39,10 +39,10 @@ export const NameEntryGate: React.FC<NameEntryGateProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
-      <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-8">
-          <div className="space-y-3">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-12 space-y-8 sm:space-y-10">
+      <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div className="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-between gap-6 sm:gap-8 order-2 lg:order-1">
+          <div className="space-y-2.5 sm:space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               <span>Их Монгол Улсын Түүх</span>
               <span aria-hidden="true">·</span>
@@ -72,14 +72,14 @@ export const NameEntryGate: React.FC<NameEntryGateProps> = ({
                 id="player-name-input"
                 type="text"
                 maxLength={60}
-                autoFocus
+                autoComplete="name"
                 value={nameInput}
                 onChange={(e) => {
                   setNameInput(e.target.value);
                   if (errorMsg) setErrorMsg('');
                 }}
                 placeholder="Жишээ нь: Бат-Эрдэнэ"
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500"
+                className="w-full min-h-[48px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1E40AF] dark:focus:ring-blue-500 focus:border-[#1E40AF] dark:focus:border-blue-500"
               />
               {errorMsg && (
                 <p className="text-xs font-medium text-[#DC2626] dark:text-rose-400">{errorMsg}</p>
@@ -88,7 +88,7 @@ export const NameEntryGate: React.FC<NameEntryGateProps> = ({
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#1E40AF] dark:bg-blue-600 hover:bg-[#1E3A8A] dark:hover:bg-blue-500 text-white text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111827]"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1E40AF] dark:bg-blue-600 hover:bg-[#1E3A8A] dark:hover:bg-blue-500 active:scale-[0.99] text-white text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#111827]"
             >
               <span>Шалгалт руу орох</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -96,7 +96,7 @@ export const NameEntryGate: React.FC<NameEntryGateProps> = ({
           </form>
         </div>
 
-        <div className="lg:col-span-5 relative min-h-[220px] lg:min-h-full bg-slate-900">
+        <div className="lg:col-span-5 relative h-44 sm:h-56 lg:h-auto lg:min-h-full bg-slate-900 order-1 lg:order-2">
           {!imgError ? (
             <img
               src="/src/assets/images/mongol_empire_archive_map_1796819490505.jpg"

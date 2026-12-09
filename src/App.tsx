@@ -7,8 +7,10 @@ import {
   ExamGradeReport,
   INITIAL_USER_ANSWERS,
   UserAnswers,
+  countAnsweredQuestions,
   gradeExam,
 } from './utils/grading';
+import { EXAM_QUESTIONS } from './data/examData';
 import {
   LeaderboardEntry,
   saveLeaderboardScore,
@@ -21,7 +23,7 @@ function loadInitialDarkTheme(): boolean {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light') return false;
-    return true; // Night mode ON by default
+    return true;
   } catch {
     return true;
   }
@@ -37,6 +39,7 @@ export default function App() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [lastSavedEntryId, setLastSavedEntryId] = useState<string | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [questionSheetOpen, setQuestionSheetOpen] = useState(false);
 
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(true);
@@ -88,6 +91,7 @@ export default function App() {
     setSaveError(null);
     setLastSavedEntryId(null);
     setElapsedSeconds(0);
+    setQuestionSheetOpen(false);
     setActiveView('questions');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -122,15 +126,19 @@ export default function App() {
     setSaveError(null);
     setLastSavedEntryId(null);
     setElapsedSeconds(0);
+    setQuestionSheetOpen(false);
     setActiveView('questions');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const answeredCount = countAnsweredQuestions(answers);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-slate-100">
       <TopBar
         activeView={activeView}
         onNavigate={(view) => {
+          setQuestionSheetOpen(false);
           setActiveView(view);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -138,9 +146,15 @@ export default function App() {
         hasPlayer={Boolean(playerName)}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
+        answeredCount={answeredCount}
+        totalQuestions={EXAM_QUESTIONS.length}
+        onOpenQuestionSheet={() => {
+          setActiveView('questions');
+          setQuestionSheetOpen(true);
+        }}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 pb-20 md:pb-8">
         {activeView === 'leaderboard' ? (
           <LeaderboardView
             entries={leaderboardEntries}
@@ -171,6 +185,9 @@ export default function App() {
             onSubmitExam={handleSubmitExam}
             onResetExam={handleResetExam}
             elapsedSeconds={elapsedSeconds}
+            questionSheetOpen={questionSheetOpen}
+            onCloseQuestionSheet={() => setQuestionSheetOpen(false)}
+            onOpenQuestionSheet={() => setQuestionSheetOpen(true)}
           />
         )}
       </main>
